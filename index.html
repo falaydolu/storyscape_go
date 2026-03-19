@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Storyscape | Landing</title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.12);
+            --border: rgba(255, 255, 255, 0.2);
+            --bg-blur: blur(25px);
+        }
+
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #000; font-family: -apple-system, system-ui, sans-serif; }
+
+        #camera-feed {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 1;
+        }
+
+        /* Centered Floating Menu */
+        .control-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 88%;
+            max-width: 400px;
+            background: var(--glass);
+            backdrop-filter: var(--bg-blur);
+            -webkit-backdrop-filter: var(--bg-blur);
+            border: 1px solid var(--border);
+            border-radius: 40px; /* High rounding like reference pics */
+            padding: 30px;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            color: white;
+        }
+
+        h1 { font-size: 22px; font-weight: 300; margin-bottom: 30px; letter-spacing: 2px; }
+
+        .input-group { margin-bottom: 25px; text-align: left; }
+        .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 8px; display: block; }
+
+        input, select {
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 14px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.3); }
+
+        .generate-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 18px 0;
+            width: 100%;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+            padding: 8px 20px; border-radius: 20px; color: #4285F4;
+            font-size: 12px; z-index: 10; border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="status-pill" id="location-status">Detecting Location...</div>
+
+    <video id="camera-feed" autoplay playsinline></video>
+
+    <div class="control-center">
+        <h1>STORYSCAPE</h1>
+
+        <div class="input-group">
+            <span class="label">Point of Interest</span>
+            <input type="text" id="poi" placeholder="e.g. Statue of David, Coffee Shop...">
+        </div>
+
+        <div class="input-group">
+            <span class="label">Narrative Genre</span>
+            <select id="genre">
+                <option value="wes">Wes Anderson Whimsy</option>
+                <option value="noir">Classic Film Noir</option>
+                <option value="romcom">Meet-Cute Comedy</option>
+                <option value="sci-fi">Retro Futurist</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <span class="label">Explorers</span>
+            <select id="players">
+                <option>Solo Traveler</option>
+                <option>Duo</option>
+                <option>A Group of Friends</option>
+            </select>
+        </div>
+
+        <button class="generate-btn" onclick="startExperience()">Scan & Generate</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('camera-feed');
+        const locPill = document.getElementById('location-status');
+
+        // Initial Camera Setup
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => { console.error("Camera error:", err); });
+
+        // Get Location (Vivian, this uses the real coords for your deck!)
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                locPill.innerText = `Active: ${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+            });
+        }
+
+        function startExperience() {
+            const poi = document.getElementById('poi').value || "This Landmark";
+            alert(`Ready to generate a ${document.getElementById('genre').value} story for ${poi}? (Next step: AI Script Overlay)`);
+        }
+    </script>
+</body>
+</html>
